@@ -1,0 +1,240 @@
+{
+  "entities": {
+    "FamilyProfile": {
+      "title": "FamilyProfile",
+      "description": "Parent account settings, parental control PIN, and UI preferences.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "parentName": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "parentEmail": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "parentPin": {
+          "type": "string",
+          "maxLength": 4,
+          "pattern": "^[0-9]{4}$"
+        },
+        "preferredUiLanguage": {
+          "type": "string",
+          "enum": ["es", "en"],
+          "maxLength": 10
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["ownerId", "parentName", "parentEmail", "parentPin", "preferredUiLanguage", "createdAt", "updatedAt"]
+    },
+    "ChildProfile": {
+      "title": "ChildProfile",
+      "description": "Profile for a child learner (age 5 or 7) including animated avatar, rewards, money jars, and daily screen time limits.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "age": {
+          "type": "integer"
+        },
+        "level": {
+          "type": "string",
+          "enum": ["infantil-5", "primaria-7"],
+          "maxLength": 20
+        },
+        "avatarId": {
+          "type": "string",
+          "enum": ["fox", "owl", "dragon", "astronaut"],
+          "maxLength": 20
+        },
+        "avatarColor": {
+          "type": "string",
+          "maxLength": 20
+        },
+        "stars": {
+          "type": "integer"
+        },
+        "walletCoins": {
+          "type": "integer"
+        },
+        "savingsCoins": {
+          "type": "integer"
+        },
+        "investedCoins": {
+          "type": "integer"
+        },
+        "streakDays": {
+          "type": "integer"
+        },
+        "dailyLimitMinutes": {
+          "type": "integer"
+        },
+        "minutesUsedToday": {
+          "type": "integer"
+        },
+        "lastActiveDate": {
+          "type": "string",
+          "maxLength": 12
+        },
+        "unlockedStickers": {
+          "type": "array"
+        },
+        "masteredTopics": {
+          "type": "array"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "name",
+        "age",
+        "level",
+        "avatarId",
+        "avatarColor",
+        "stars",
+        "streakDays",
+        "dailyLimitMinutes",
+        "minutesUsedToday",
+        "lastActiveDate",
+        "unlockedStickers",
+        "masteredTopics",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ProgressLog": {
+      "title": "ProgressLog",
+      "description": "Completed learning activity record for parent progress analytics.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "childId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "subject": {
+          "type": "string",
+          "enum": ["english", "french", "german", "chinese", "spanish_reading", "math", "logic", "science_universe", "money_kids"],
+          "maxLength": 30
+        },
+        "activityTitle": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "score": {
+          "type": "integer"
+        },
+        "starsEarned": {
+          "type": "integer"
+        },
+        "durationSeconds": {
+          "type": "integer"
+        },
+        "completedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["ownerId", "childId", "subject", "activityTitle", "score", "starsEarned", "durationSeconds", "completedAt"]
+    },
+    "CustomActivity": {
+      "title": "CustomActivity",
+      "description": "Voice-personalized story or custom learning adventure generated for a child.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "childId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdByVoice": {
+          "type": "boolean"
+        },
+        "voiceTranscript": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "title": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "subject": {
+          "type": "string",
+          "enum": ["english", "french", "german", "chinese", "spanish_reading", "math", "logic", "science_universe", "money_kids"],
+          "maxLength": 30
+        },
+        "kind": {
+          "type": "string",
+          "enum": ["story", "quiz_adventure"],
+          "maxLength": 30
+        },
+        "summary": {
+          "type": "string",
+          "maxLength": 400
+        },
+        "items": {
+          "type": "array"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["ownerId", "childId", "createdByVoice", "voiceTranscript", "title", "subject", "kind", "summary", "items", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/families/{familyId}": {
+      "schema": { "$ref": "#/entities/FamilyProfile" },
+      "description": "Root family document owned by the authenticated parent."
+    },
+    "/families/{familyId}/children/{childId}": {
+      "schema": { "$ref": "#/entities/ChildProfile" },
+      "description": "Child profiles belonging to the family."
+    },
+    "/families/{familyId}/progressLogs/{logId}": {
+      "schema": { "$ref": "#/entities/ProgressLog" },
+      "description": "Completed activity logs for parent progress tracking."
+    },
+    "/families/{familyId}/customActivities/{activityId}": {
+      "schema": { "$ref": "#/entities/CustomActivity" },
+      "description": "Voice-personalized interactive stories and activities."
+    }
+  }
+}

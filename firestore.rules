@@ -1,0 +1,212 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isFamilyOwner(familyId) {
+      return isVerified() && request.auth.uid == familyId;
+    }
+
+    function isValidString(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    function isValidStringList(listVal, maxItems, maxItemLen) {
+      return listVal is list &&
+        listVal.size() <= maxItems &&
+        (listVal.size() == 0 || (listVal[0] is string && listVal[0].size() <= maxItemLen));
+    }
+
+    function isValidSubject(subject) {
+      return subject in ['english', 'french', 'german', 'chinese', 'spanish_reading', 'math', 'logic', 'science_universe', 'money_kids'];
+    }
+
+    function isValidFamily(data, familyId) {
+      return data.keys().hasAll([
+          'ownerId', 'parentName', 'parentEmail', 'parentPin', 'preferredUiLanguage', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'ownerId', 'parentName', 'parentEmail', 'parentPin', 'preferredUiLanguage', 'createdAt', 'updatedAt'
+        ]) &&
+        data.ownerId == familyId &&
+        isValidId(data.ownerId) &&
+        isValidString(data.parentName, 1, 80) &&
+        isValidString(data.parentEmail, 3, 120) &&
+        data.parentPin is string && data.parentPin.matches('^[0-9]{4}$') &&
+        data.preferredUiLanguage in ['es', 'en'] &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidChild(data, familyId) {
+      return data.keys().hasAll([
+          'ownerId', 'name', 'age', 'level', 'avatarId', 'avatarColor',
+          'stars', 'streakDays', 'dailyLimitMinutes', 'minutesUsedToday',
+          'lastActiveDate', 'unlockedStickers', 'masteredTopics', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'ownerId', 'name', 'age', 'level', 'avatarId', 'avatarColor',
+          'stars', 'walletCoins', 'savingsCoins', 'investedCoins', 'streakDays', 'dailyLimitMinutes', 'minutesUsedToday',
+          'lastActiveDate', 'unlockedStickers', 'masteredTopics', 'createdAt', 'updatedAt'
+        ]) &&
+        data.ownerId == familyId &&
+        isValidId(data.ownerId) &&
+        isValidString(data.name, 1, 40) &&
+        data.age is int && data.age >= 4 && data.age <= 12 &&
+        data.level in ['infantil-5', 'primaria-7'] &&
+        data.avatarId in ['fox', 'owl', 'dragon', 'astronaut'] &&
+        isValidString(data.avatarColor, 3, 20) &&
+        data.stars is int && data.stars >= 0 && data.stars <= 100000 &&
+        (!('walletCoins' in data) || (data.walletCoins is int && data.walletCoins >= 0 && data.walletCoins <= 100000)) &&
+        (!('savingsCoins' in data) || (data.savingsCoins is int && data.savingsCoins >= 0 && data.savingsCoins <= 100000)) &&
+        (!('investedCoins' in data) || (data.investedCoins is int && data.investedCoins >= 0 && data.investedCoins <= 100000)) &&
+        data.streakDays is int && data.streakDays >= 0 && data.streakDays <= 10000 &&
+        data.dailyLimitMinutes is int && data.dailyLimitMinutes >= 5 && data.dailyLimitMinutes <= 180 &&
+        data.minutesUsedToday is int && data.minutesUsedToday >= 0 && data.minutesUsedToday <= 360 &&
+        isValidString(data.lastActiveDate, 8, 12) &&
+        isValidStringList(data.unlockedStickers, 40, 60) &&
+        isValidStringList(data.masteredTopics, 80, 80) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidProgressLog(data, familyId) {
+      return data.keys().hasAll([
+          'ownerId', 'childId', 'subject', 'activityTitle', 'score', 'starsEarned', 'durationSeconds', 'completedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'ownerId', 'childId', 'subject', 'activityTitle', 'score', 'starsEarned', 'durationSeconds', 'completedAt'
+        ]) &&
+        data.ownerId == familyId &&
+        isValidId(data.ownerId) &&
+        isValidId(data.childId) &&
+        isValidSubject(data.subject) &&
+        isValidString(data.activityTitle, 1, 120) &&
+        data.score is int && data.score >= 0 && data.score <= 100 &&
+        data.starsEarned is int && data.starsEarned >= 0 && data.starsEarned <= 50 &&
+        data.durationSeconds is int && data.durationSeconds >= 0 && data.durationSeconds <= 7200 &&
+        data.completedAt is timestamp;
+    }
+
+    function isValidCustomActivity(data, familyId) {
+      return data.keys().hasAll([
+          'ownerId', 'childId', 'createdByVoice', 'voiceTranscript', 'title', 'subject', 'kind', 'summary', 'items', 'createdAt'
+        ]) &&
+        data.keys().hasOnly([
+          'ownerId', 'childId', 'createdByVoice', 'voiceTranscript', 'title', 'subject', 'kind', 'summary', 'items', 'createdAt'
+        ]) &&
+        data.ownerId == familyId &&
+        isValidId(data.ownerId) &&
+        isValidId(data.childId) &&
+        data.createdByVoice is bool &&
+        isValidString(data.voiceTranscript, 0, 1000) &&
+        isValidString(data.title, 1, 120) &&
+        isValidSubject(data.subject) &&
+        data.kind in ['story', 'quiz_adventure'] &&
+        isValidString(data.summary, 1, 400) &&
+        data.items is list && data.items.size() >= 1 && data.items.size() <= 8 &&
+        (data.items[0] is map) &&
+        data.createdAt is timestamp;
+    }
+
+    function parentFamilyExists(familyId) {
+      return exists(/databases/$(database)/documents/families/$(familyId)) &&
+        get(/databases/$(database)/documents/families/$(familyId)).data.ownerId == request.auth.uid;
+    }
+
+    match /families/{familyId} {
+      allow get: if isValidId(familyId) && isFamilyOwner(familyId);
+      allow list: if isVerified() && resource.data.ownerId == request.auth.uid;
+      allow create: if isValidId(familyId) &&
+        isFamilyOwner(familyId) &&
+        isValidFamily(incoming(), familyId) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isValidId(familyId) &&
+        isFamilyOwner(familyId) &&
+        isValidFamily(incoming(), familyId) &&
+        incoming().ownerId == existing().ownerId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['parentName', 'parentPin', 'preferredUiLanguage', 'updatedAt']);
+      allow delete: if false;
+
+      match /children/{childId} {
+        allow get: if isValidId(familyId) && isValidId(childId) && isFamilyOwner(familyId);
+        allow list: if isVerified() && familyId == request.auth.uid && resource.data.ownerId == request.auth.uid;
+        allow create: if isValidId(familyId) &&
+          isValidId(childId) &&
+          isFamilyOwner(familyId) &&
+          isValidChild(incoming(), familyId) &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time &&
+          parentFamilyExists(familyId);
+        allow update: if isValidId(familyId) &&
+          isValidId(childId) &&
+          isFamilyOwner(familyId) &&
+          isValidChild(incoming(), familyId) &&
+          incoming().ownerId == existing().ownerId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time &&
+          (
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'stars', 'walletCoins', 'savingsCoins', 'investedCoins', 'streakDays', 'minutesUsedToday', 'lastActiveDate', 'unlockedStickers', 'masteredTopics', 'updatedAt'
+            ]) ||
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'name', 'age', 'level', 'avatarId', 'avatarColor', 'dailyLimitMinutes', 'minutesUsedToday', 'lastActiveDate', 'updatedAt'
+            ])
+          );
+        allow delete: if isValidId(familyId) && isValidId(childId) && isFamilyOwner(familyId);
+      }
+
+      match /progressLogs/{logId} {
+        allow get: if isValidId(familyId) && isValidId(logId) && isFamilyOwner(familyId);
+        allow list: if isVerified() && familyId == request.auth.uid && resource.data.ownerId == request.auth.uid;
+        allow create: if isValidId(familyId) &&
+          isValidId(logId) &&
+          isFamilyOwner(familyId) &&
+          isValidProgressLog(incoming(), familyId) &&
+          incoming().completedAt == request.time &&
+          parentFamilyExists(familyId);
+        allow update: if false;
+        allow delete: if isValidId(familyId) && isValidId(logId) && isFamilyOwner(familyId);
+      }
+
+      match /customActivities/{activityId} {
+        allow get: if isValidId(familyId) && isValidId(activityId) && isFamilyOwner(familyId);
+        allow list: if isVerified() && familyId == request.auth.uid && resource.data.ownerId == request.auth.uid;
+        allow create: if isValidId(familyId) &&
+          isValidId(activityId) &&
+          isFamilyOwner(familyId) &&
+          isValidCustomActivity(incoming(), familyId) &&
+          incoming().createdAt == request.time &&
+          parentFamilyExists(familyId);
+        allow update: if false;
+        allow delete: if isValidId(familyId) && isValidId(activityId) && isFamilyOwner(familyId);
+      }
+    }
+  }
+}
